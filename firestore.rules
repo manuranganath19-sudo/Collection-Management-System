@@ -1,0 +1,401 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // 1. Global Safety Net (Default Deny Catch-All First)
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // 2. Authentication, Identity, Ownership & Static Validation Primitives
+    // =========================================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAuthenticated() {
+      return request.auth != null
+        && request.auth.uid != null
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.email == 'manuranganath19@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && existing().ownerId == request.auth.uid;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidRole(role) {
+      return role in ['HO', 'ZH', 'SH', 'BM', 'CM', 'RO', 'CO'];
+    }
+
+    // =========================================================================
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidAdminRecord(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && isValidId(adminId)
+        && data.uid == adminId
+        && isValidString(data.email, 5, 160)
+        && data.createdAt == request.time;
+    }
+
+    function isValidUserProfile(data, userId, isCreate) {
+      return (isCreate ? data.keys().hasAll(['ownerId', 'employeeId', 'name', 'role', 'branchId', 'status', 'createdAt', 'updatedAt']) : true)
+        && data.keys().hasOnly(['ownerId', 'employeeId', 'name', 'role', 'branchId', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(userId)
+        && data.ownerId == userId
+        && isValidId(data.employeeId)
+        && isValidString(data.name, 1, 120)
+        && isValidRole(data.role)
+        && isValidId(data.branchId)
+        && data.status in ['Active', 'Inactive']
+        && (isCreate ? data.createdAt == request.time : data.createdAt is timestamp)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBranchConfig(data, branchDocId, isCreate) {
+      return (isCreate ? data.keys().hasAll(['ownerId', 'branchId', 'name', 'zoneId', 'state', 'district', 'lat', 'lng', 'radiusKm', 'status', 'createdAt', 'updatedAt']) : true)
+        && data.keys().hasOnly(['ownerId', 'branchId', 'name', 'zoneId', 'state', 'district', 'address', 'lat', 'lng', 'radiusKm', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(branchDocId)
+        && isValidId(data.ownerId)
+        && (isCreate ? data.ownerId == request.auth.uid : true)
+        && isValidId(data.branchId)
+        && isValidString(data.name, 2, 120)
+        && isValidString(data.zoneId, 2, 32)
+        && isValidString(data.state, 2, 64)
+        && isValidString(data.district, 2, 64)
+        && isValidOptionalString(data, 'address', 240)
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && data.radiusKm is number && data.radiusKm >= 1 && data.radiusKm <= 100
+        && data.status in ['Active', 'Disabled']
+        && (isCreate ? data.createdAt == request.time : data.createdAt is timestamp)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCustomerLoan(data, accNum, isCreate) {
+      return (isCreate ? data.keys().hasAll(['ownerId', 'accountNumber', 'customerId', 'customerName', 'phone', 'address', 'branchId', 'lob', 'collectedAmount', 'collectionStatus', 'officerId', 'officerName', 'visitStatus', 'createdAt', 'updatedAt']) : true)
+        && data.keys().hasOnly([
+          'ownerId', 'accountNumber', 'customerId', 'customerName', 'phone', 'address',
+          'branchId', 'state', 'zoneId', 'lob', 'dpd', 'outstandingBalance', 'emiAmount',
+          'demandAmount', 'collectedAmount', 'collectionStatus', 'officerId', 'officerName',
+          'visitStatus', 'lat', 'lng', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(accNum)
+        && isValidId(data.ownerId)
+        && (isCreate ? data.ownerId == request.auth.uid : true)
+        && isValidId(data.accountNumber) && data.accountNumber == accNum
+        && isValidId(data.customerId)
+        && isValidString(data.customerName, 1, 120)
+        && isValidString(data.phone, 5, 24)
+        && isValidString(data.address, 2, 240)
+        && isValidId(data.branchId)
+        && isValidOptionalString(data, 'state', 64)
+        && isValidOptionalString(data, 'zoneId', 32)
+        && data.lob in ['MFI', 'IL', 'DCL']
+        && isValidOptionalNumber(data, 'dpd', 0, 5000)
+        && isValidOptionalNumber(data, 'outstandingBalance', 0, 50000000)
+        && isValidOptionalNumber(data, 'emiAmount', 0, 5000000)
+        && isValidOptionalNumber(data, 'demandAmount', 0, 50000000)
+        && data.collectedAmount is number && data.collectedAmount >= 0 && data.collectedAmount <= 50000000
+        && data.collectionStatus in ['Current', 'Overdue', 'Paid', 'Partially Paid', 'Promise to Pay', 'Settled', 'Demise']
+        && isValidId(data.officerId)
+        && isValidString(data.officerName, 1, 120)
+        && data.visitStatus in ['Visited', 'Not Visited', 'Rescheduled']
+        && isValidOptionalNumber(data, 'lat', -90, 90)
+        && isValidOptionalNumber(data, 'lng', -180, 180)
+        && (isCreate ? data.createdAt == request.time : data.createdAt is timestamp)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPaymentReceipt(data, paymentId, isCreate) {
+      return (isCreate ? data.keys().hasAll(['ownerId', 'paymentId', 'receiptNumber', 'accountNumber', 'customerId', 'customerName', 'branchId', 'officerId', 'officerName', 'amount', 'demandAmount', 'channel', 'receiptStatus', 'depositStatus', 'referenceId', 'timestamp', 'source', 'createdAt', 'updatedAt']) : true)
+        && data.keys().hasOnly([
+          'ownerId', 'paymentId', 'receiptNumber', 'accountNumber', 'customerId', 'customerName',
+          'branchId', 'officerId', 'officerName', 'amount', 'demandAmount', 'channel',
+          'receiptStatus', 'depositStatus', 'referenceId', 'timestamp', 'source', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(paymentId)
+        && isValidId(data.ownerId)
+        && (isCreate ? data.ownerId == request.auth.uid : true)
+        && isValidId(data.paymentId) && data.paymentId == paymentId
+        && isValidId(data.receiptNumber)
+        && isValidId(data.accountNumber)
+        && isValidId(data.customerId)
+        && isValidString(data.customerName, 1, 120)
+        && isValidId(data.branchId)
+        && isValidId(data.officerId)
+        && isValidString(data.officerName, 1, 120)
+        && data.amount is number && data.amount > 0 && data.amount <= 50000000
+        && data.demandAmount is number && data.demandAmount >= 0 && data.demandAmount <= 50000000
+        && data.channel in ['Cash', 'UPI', 'QR', 'Bank Transfer', 'Auto Debit']
+        && data.receiptStatus in ['Generated', 'Pending', 'Deposited', 'Reconciled']
+        && data.depositStatus in ['Deposited', 'Pending Deposit', 'Auto Settled']
+        && isValidString(data.referenceId, 1, 64)
+        && isValidString(data.timestamp, 4, 48)
+        && data.source in ['Web', 'Mobile App']
+        && (isCreate ? data.createdAt == request.time : data.createdAt is timestamp)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidFieldVisit(data, visitId, isCreate) {
+      return (isCreate ? data.keys().hasAll(['ownerId', 'visitId', 'officerId', 'officerName', 'branchId', 'customerId', 'customerName', 'accountNumber', 'activityType', 'checkInTime', 'roadDistanceKm', 'travelTimeMin', 'visitStatus', 'remarks', 'date', 'source', 'createdAt', 'updatedAt']) : true)
+        && data.keys().hasOnly([
+          'ownerId', 'visitId', 'officerId', 'officerName', 'branchId', 'customerId', 'customerName',
+          'accountNumber', 'activityType', 'checkInTime', 'roadDistanceKm', 'travelTimeMin',
+          'lat', 'lng', 'visitStatus', 'remarks', 'photoLabel', 'collectedAmount', 'date', 'source',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(visitId)
+        && isValidId(data.ownerId)
+        && (isCreate ? data.ownerId == request.auth.uid : true)
+        && isValidId(data.visitId) && data.visitId == visitId
+        && isValidId(data.officerId)
+        && isValidString(data.officerName, 1, 120)
+        && isValidId(data.branchId)
+        && isValidId(data.customerId)
+        && isValidString(data.customerName, 1, 120)
+        && isValidId(data.accountNumber)
+        && data.activityType in ['Collection Visit', 'Center Meeting', 'Recovery Follow-up', 'Demise Verification', 'Lead Visit']
+        && isValidString(data.checkInTime, 1, 32)
+        && data.roadDistanceKm is number && data.roadDistanceKm >= 0 && data.roadDistanceKm <= 500
+        && data.travelTimeMin is number && data.travelTimeMin >= 0 && data.travelTimeMin <= 1440
+        && isValidOptionalNumber(data, 'lat', -90, 90)
+        && isValidOptionalNumber(data, 'lng', -180, 180)
+        && data.visitStatus in ['Visited', 'Not Visited', 'Rescheduled']
+        && isValidString(data.remarks, 0, 500)
+        && isValidOptionalString(data, 'photoLabel', 120)
+        && isValidOptionalNumber(data, 'collectedAmount', 0, 50000000)
+        && isValidString(data.date, 4, 24)
+        && data.source in ['Web', 'Mobile App']
+        && (isCreate ? data.createdAt == request.time : data.createdAt is timestamp)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidMobileFieldEvent(data, eventId, isCreate) {
+      return (isCreate ? data.keys().hasAll(['ownerId', 'eventType', 'branchId', 'officerId', 'customerId', 'status', 'createdAt', 'updatedAt']) : true)
+        && data.keys().hasOnly([
+          'ownerId', 'eventType', 'branchId', 'officerId', 'customerId',
+          'accountNumber', 'amount', 'roadDistanceKm', 'lat', 'lng',
+          'channel', 'remarks', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(eventId)
+        && isValidId(data.ownerId)
+        && (isCreate ? data.ownerId == request.auth.uid : true)
+        && data.eventType in ['GPS_CHECKIN', 'PAYMENT_RECEIPT', 'SETTLEMENT_REQUEST', 'DEMISE_REPORT', 'LEAD_CAPTURE']
+        && isValidId(data.branchId)
+        && isValidId(data.officerId)
+        && isValidId(data.customerId)
+        && isValidOptionalString(data, 'accountNumber', 32)
+        && isValidOptionalNumber(data, 'amount', 0, 50000000)
+        && isValidOptionalNumber(data, 'roadDistanceKm', 0, 500)
+        && isValidOptionalNumber(data, 'lat', -90, 90)
+        && isValidOptionalNumber(data, 'lng', -180, 180)
+        && isValidOptionalString(data, 'channel', 32)
+        && isValidOptionalString(data, 'remarks', 500)
+        && (isCreate ? data.status == 'Synced' : data.status in ['Synced', 'Processed', 'Completed'])
+        && (isCreate ? data.createdAt == request.time : data.createdAt is timestamp)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidOperationalSnapshot(data, snapshotId, isCreate) {
+      return (isCreate ? data.keys().hasAll(['ownerId', 'category', 'summary', 'status', 'createdAt', 'updatedAt']) : true)
+        && data.keys().hasOnly(['ownerId', 'category', 'summary', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(snapshotId)
+        && isValidId(data.ownerId)
+        && (isCreate ? data.ownerId == request.auth.uid : true)
+        && isValidString(data.category, 2, 48)
+        && isValidString(data.summary, 1, 300)
+        && (isCreate ? data.status == 'Active' : data.status in ['Active', 'Archived'])
+        && (isCreate ? data.createdAt == request.time : data.createdAt is timestamp)
+        && data.updatedAt == request.time;
+    }
+
+    // =========================================================================
+    // 4. Collection Rules (All 8 Collections in firebase-blueprint.json)
+    // =========================================================================
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidAdminRecord(incoming(), adminId);
+      allow update: if false;
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
+    match /userProfiles/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAuthenticated()
+        && isValidUserProfile(incoming(), userId, true)
+        && ((isOwner(userId) && incoming().role != 'HO') || isAdmin());
+      allow update: if isAuthenticated()
+        && isValidUserProfile(incoming(), userId, false)
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && (
+          isAdmin()
+          || (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'branchId', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /branches/{branchDocId} {
+      allow get: if isValidId(branchDocId) && (isDocOwner() || isAdmin());
+      allow list: if isAuthenticated() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidBranchConfig(incoming(), branchDocId, true);
+      allow update: if isAuthenticated()
+        && isValidBranchConfig(incoming(), branchDocId, false)
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && incoming().branchId == existing().branchId
+        && (
+          isAdmin()
+          || (isDocOwner() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'address', 'lat', 'lng', 'radiusKm', 'status', 'updatedAt']))
+        );
+      allow delete: if isValidId(branchDocId) && (isDocOwner() || isAdmin());
+    }
+
+    match /customers/{accountNumber} {
+      allow get: if isValidId(accountNumber) && (isDocOwner() || isAdmin());
+      allow list: if isAuthenticated() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidCustomerLoan(incoming(), accountNumber, true);
+      allow update: if isAuthenticated()
+        && isValidCustomerLoan(incoming(), accountNumber, false)
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && incoming().accountNumber == existing().accountNumber
+        && incoming().customerId == existing().customerId
+        && (
+          isAdmin()
+          || (isDocOwner() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'phone', 'address', 'collectedAmount', 'collectionStatus',
+            'officerId', 'officerName', 'visitStatus', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(accountNumber) && isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && (isDocOwner() || isAdmin());
+      allow list: if isAuthenticated() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidPaymentReceipt(incoming(), paymentId, true);
+      allow update: if isAuthenticated()
+        && isValidPaymentReceipt(incoming(), paymentId, false)
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && incoming().paymentId == existing().paymentId
+        && incoming().receiptNumber == existing().receiptNumber
+        && incoming().accountNumber == existing().accountNumber
+        && incoming().amount == existing().amount
+        && (
+          isAdmin()
+          || (
+            isDocOwner()
+            && existing().receiptStatus != 'Reconciled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['receiptStatus', 'depositStatus', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(paymentId) && ((isDocOwner() && existing().receiptStatus != 'Reconciled') || isAdmin());
+    }
+
+    match /visits/{visitId} {
+      allow get: if isValidId(visitId) && (isDocOwner() || isAdmin());
+      allow list: if isAuthenticated() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidFieldVisit(incoming(), visitId, true);
+      allow update: if isAuthenticated()
+        && isValidFieldVisit(incoming(), visitId, false)
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && incoming().visitId == existing().visitId
+        && incoming().officerId == existing().officerId
+        && incoming().accountNumber == existing().accountNumber
+        && (
+          isAdmin()
+          || (isDocOwner() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'roadDistanceKm', 'travelTimeMin', 'visitStatus', 'remarks', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(visitId) && (isDocOwner() || isAdmin());
+    }
+
+    match /mobileFieldEvents/{eventId} {
+      allow get: if isValidId(eventId) && (isDocOwner() || isAdmin());
+      allow list: if isAuthenticated() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidMobileFieldEvent(incoming(), eventId, true);
+      allow update: if isAuthenticated()
+        && isValidMobileFieldEvent(incoming(), eventId, false)
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && (
+          isAdmin()
+          || (
+            isDocOwner()
+            && existing().status != 'Completed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'remarks', 'updatedAt'])
+            && (
+              (existing().status == 'Synced' && incoming().status in ['Synced', 'Processed', 'Completed'])
+              || (existing().status == 'Processed' && incoming().status in ['Processed', 'Completed'])
+            )
+          )
+        );
+      allow delete: if isValidId(eventId) && ((isDocOwner() && existing().status != 'Completed') || isAdmin());
+    }
+
+    match /operationalSnapshots/{snapshotId} {
+      allow get: if isValidId(snapshotId) && (isDocOwner() || isAdmin());
+      allow list: if isAuthenticated() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidOperationalSnapshot(incoming(), snapshotId, true);
+      allow update: if isAuthenticated()
+        && isValidOperationalSnapshot(incoming(), snapshotId, false)
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && (
+          isAdmin()
+          || (
+            isDocOwner()
+            && existing().status != 'Archived'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['summary', 'status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(snapshotId) && ((isDocOwner() && existing().status != 'Archived') || isAdmin());
+    }
+  }
+}

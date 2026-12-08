@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator directory for role authorization",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with RBAC mapping for web and mobile sync",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["HO", "ZH", "SH", "BM", "CM", "RO", "CO"] },
+        "branchId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["ownerId", "employeeId", "name", "role", "branchId", "status", "createdAt", "updatedAt"]
+    },
+    "BranchConfig": {
+      "title": "BranchConfig",
+      "description": "Permanently stored branch geofence and master configuration shared across web and mobile",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "zoneId": { "type": "string", "maxLength": 32 },
+        "state": { "type": "string", "maxLength": 64 },
+        "district": { "type": "string", "maxLength": 64 },
+        "address": { "type": "string", "maxLength": 240 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "radiusKm": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Disabled"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["ownerId", "branchId", "name", "zoneId", "state", "district", "lat", "lng", "radiusKm", "status", "createdAt", "updatedAt"]
+    },
+    "CustomerLoanRecord": {
+      "title": "CustomerLoanRecord",
+      "description": "Permanently persisted customer and loan account record synced across web and mobile",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountNumber": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "address": { "type": "string", "maxLength": 240 },
+        "branchId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "state": { "type": "string", "maxLength": 64 },
+        "zoneId": { "type": "string", "maxLength": 32 },
+        "lob": { "type": "string", "enum": ["MFI", "IL", "DCL"] },
+        "dpd": { "type": "number" },
+        "outstandingBalance": { "type": "number" },
+        "emiAmount": { "type": "number" },
+        "demandAmount": { "type": "number" },
+        "collectedAmount": { "type": "number" },
+        "collectionStatus": { "type": "string", "enum": ["Current", "Overdue", "Paid", "Partially Paid", "Promise to Pay", "Settled", "Demise"] },
+        "officerId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "officerName": { "type": "string", "maxLength": 120 },
+        "visitStatus": { "type": "string", "enum": ["Visited", "Not Visited", "Rescheduled"] },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["ownerId", "accountNumber", "customerId", "customerName", "phone", "address", "branchId", "lob", "collectedAmount", "collectionStatus", "officerId", "officerName", "visitStatus", "createdAt", "updatedAt"]
+    },
+    "PaymentReceiptRecord": {
+      "title": "PaymentReceiptRecord",
+      "description": "Permanently stored cash and digital collection receipts synced across web and mobile",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentId": { "type": "string", "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiptNumber": { "type": "string", "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountNumber": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "branchId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "officerId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "officerName": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" },
+        "demandAmount": { "type": "number" },
+        "channel": { "type": "string", "enum": ["Cash", "UPI", "QR", "Bank Transfer", "Auto Debit"] },
+        "receiptStatus": { "type": "string", "enum": ["Generated", "Pending", "Deposited", "Reconciled"] },
+        "depositStatus": { "type": "string", "enum": ["Deposited", "Pending Deposit", "Auto Settled"] },
+        "referenceId": { "type": "string", "maxLength": 64 },
+        "timestamp": { "type": "string", "maxLength": 48 },
+        "source": { "type": "string", "enum": ["Web", "Mobile App"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["ownerId", "paymentId", "receiptNumber", "accountNumber", "customerId", "customerName", "branchId", "officerId", "officerName", "amount", "demandAmount", "channel", "receiptStatus", "depositStatus", "referenceId", "timestamp", "source", "createdAt", "updatedAt"]
+    },
+    "FieldVisitRecord": {
+      "title": "FieldVisitRecord",
+      "description": "Permanently stored field officer GPS check-ins, visits, and road travel logs",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visitId": { "type": "string", "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "officerId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "officerName": { "type": "string", "maxLength": 120 },
+        "branchId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "accountNumber": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activityType": { "type": "string", "enum": ["Collection Visit", "Center Meeting", "Recovery Follow-up", "Demise Verification", "Lead Visit"] },
+        "checkInTime": { "type": "string", "maxLength": 32 },
+        "roadDistanceKm": { "type": "number" },
+        "travelTimeMin": { "type": "number" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "visitStatus": { "type": "string", "enum": ["Visited", "Not Visited", "Rescheduled"] },
+        "remarks": { "type": "string", "maxLength": 500 },
+        "photoLabel": { "type": "string", "maxLength": 120 },
+        "collectedAmount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 24 },
+        "source": { "type": "string", "enum": ["Web", "Mobile App"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["ownerId", "visitId", "officerId", "officerName", "branchId", "customerId", "customerName", "accountNumber", "activityType", "checkInTime", "roadDistanceKm", "travelTimeMin", "visitStatus", "remarks", "date", "source", "createdAt", "updatedAt"]
+    },
+    "MobileFieldEvent": {
+      "title": "MobileFieldEvent",
+      "description": "Real-time field events (GPS check-ins, receipts, settlement requests, demise updates) synced between mobile app and web dashboard",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "enum": ["GPS_CHECKIN", "PAYMENT_RECEIPT", "SETTLEMENT_REQUEST", "DEMISE_REPORT", "LEAD_CAPTURE"] },
+        "branchId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "officerId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountNumber": { "type": "string", "maxLength": 32 },
+        "amount": { "type": "number" },
+        "roadDistanceKm": { "type": "number" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "channel": { "type": "string", "maxLength": 32 },
+        "remarks": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Synced", "Processed", "Completed"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["ownerId", "eventType", "branchId", "officerId", "customerId", "status", "createdAt", "updatedAt"]
+    },
+    "OperationalStateSnapshot": {
+      "title": "OperationalStateSnapshot",
+      "description": "User-scoped operational overrides synced across devices",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "maxLength": 48 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Active", "Archived"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["ownerId", "category", "summary", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin lookup documents"
+    },
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user RBAC profiles"
+    },
+    "/branches/{branchDocId}": {
+      "schema": { "$ref": "#/entities/BranchConfig" },
+      "description": "Permanently persisted branches and geofence configurations"
+    },
+    "/customers/{accountNumber}": {
+      "schema": { "$ref": "#/entities/CustomerLoanRecord" },
+      "description": "Permanently persisted customer loan accounts and KYC/allocation updates"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentReceiptRecord" },
+      "description": "Permanently persisted cash and digital payment receipts"
+    },
+    "/visits/{visitId}": {
+      "schema": { "$ref": "#/entities/FieldVisitRecord" },
+      "description": "Permanently persisted field officer visits, GPS check-ins, and road legs"
+    },
+    "/mobileFieldEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/MobileFieldEvent" },
+      "description": "Real-time bidirectional mobile field events synced to the web dashboard"
+    },
+    "/operationalSnapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/OperationalStateSnapshot" },
+      "description": "Operational action audit and sync snapshots"
+    }
+  }
+}

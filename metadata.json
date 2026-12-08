@@ -1,0 +1,6 @@
+{
+  "name": "IIFL Samasta Finance — Portfolio & Field Operations",
+  "description": "Enterprise Route Optimization, Collection Management, GIS Intelligence & Portfolio Operations Platform for IIFL Samasta Finance Limited with real-time mobile app synchronization.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

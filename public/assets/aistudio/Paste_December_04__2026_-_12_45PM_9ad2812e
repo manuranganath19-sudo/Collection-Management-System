@@ -1,0 +1,452 @@
+IIFL Samasta Finance Limited: Route Optimization, Collection Management & Portfolio Operations Platform
+Executive demo prototype prompt, version 2 (role-based access revised)
+Act as a Senior Product Manager, Banking Domain SME, Enterprise UX/UI Designer, Solution Architect, GIS Specialist and Frontend Developer.
+Design a high-fidelity, fully interactive, production-ready web application prototype for IIFL Samasta Finance Limited covering field collections, route optimization, portfolio management, digital collections, settlement workflows, analytics, operational monitoring, bulk processing and executive decision-making. It should resemble enterprise systems used by HDFC Bank, Bajaj Finance, Shriram Finance, Axis Finance, Chola Finance and Mahindra Finance. It will be used for executive review, stakeholder demos, business sign-off, UAT approval and future development planning.
+1. Design system
+UI theme
+•Modern Banking / NBFC Enterprise Portal
+•Material Design + Google Maps Intelligence Layer
+•Dashboard-first architecture
+•Responsive web application, production-ready UI, executive management dashboard experience
+Color palette
+•Primary: #0052CC
+•Secondary: #36B37E
+•Warning: #FFAB00
+•Danger: #DE350B
+•Background: #F4F6F8
+•Cards: white with subtle shadow
+UX requirements
+•Fully clickable prototype and interactive navigation
+•Dynamic charts, filters, popups, drill-down analytics
+•Real-time simulated updates
+•Side navigation menu and enterprise data tables
+•Google Maps driven operations
+•Animated KPI cards
+2. Role-based access management
+2.1 Roles
+Code	Role	Geography mapping
+HO / Admin	Head Office administrator	All zones, states and branches (can be restricted per user)
+ZH	Zonal Head	Assigned zone. One zone consists of four states.
+SH	State Head	Assigned state(s)
+BM	Branch Manager	Exactly one branch
+CM	Collection Manager	Exactly one branch
+RO	Relationship Officer	Exactly one branch, own accounts
+CO	Collection Officer	Exactly one branch, own accounts
+2.2 Branch assignment rules
+•Geography hierarchy: Zone (four states) → State → Branch → Center → Customer → Account. A business Zone is different from the 8 map zones (R1 to R8) inside each branch.
+•Zonal Head: mapped to one zone. Access and mapping cover only the four states of that zone and every branch in them.
+•State Head: mapped to one or more states. Access and mapping cover only those states and every branch in them.
+•BM, CM, RO, CO: each assigned exactly one branch. They look after their own branch and the accounts related to it only.
+•HO / Admin: can view all zones, states and branches, or be restricted by configuration.
+•The global filters (Zone, State, Branch) show only the geography the signed-in user is mapped to, and lock when only one option exists.
+2.3 Data scope by role
+•HO / Admin: complete access across all zones, states, branches, accounts, officers, collections and reports, subject to the feature permissions assigned to that user.
+•Zonal Head: zone-level access. All branches, officers, accounts and reports in the four states of the assigned zone.
+•State Head: state-level access. All branches, officers, accounts and reports in the assigned state(s).
+•BM / CM: branch-level access. Everything for their one branch.
+•RO / CO: role-wise access. Only the accounts, visits, routes, settlements, payments, leads and demise cases assigned to them within their branch.
+2.4 Sidebar and module access matrix
+Sidebar module (default access)	HO / Admin	Zonal Head	State Head	BM / CM	RO / CO
+Dashboard	Complete	Zone level	State level	Branch level	Own role-wise view
+Branch Management	Yes	No	No	No	No
+Account Management	Complete	Zone level	State level	Branch level	Own accounts
+Allocation Management	Complete	Zone level	State level	Branch level	No
+Route Optimization & Map	Complete	Zone level	State level	Branch level	Own routes and customers
+FOS Monitoring	Complete	Zone level	State level	Branch level	Own performance
+Settlement Management	Complete	Zone level	State level	Branch level	Own accounts (raise requests only)
+Payment Monitoring	Complete	Zone level	State level	Branch level	Own collections
+Digital Communication (templates + campaigns)	Yes	No	No	No	No
+Lead Management	Complete	Zone level	State level	Branch level	Own leads
+Demise Management	Complete	Zone level	State level	Branch level	Own accounts
+Bulk Upload Center	Yes	Yes (zone)	Yes (state)	Yes (branch)	No
+Data Upload & Validation Center	Yes	No	No	No	No
+Reports & Exports	Yes	Zone level	State level	Branch level	No
+MIS & Analytics	Yes	Zone level	State level	Branch level	No
+Travel Allowance	Yes	No	No	No	No
+User Access Management	Yes	No	No	No	No
+Enforce these rules in three places: navigation (unauthorised modules are hidden), data (rows are filtered by branch and by assigned officer) and actions (restricted buttons are disabled or blocked with a clear message, for example "Approval needs BM / CM or HO").
+The matrix above shows default access only. Every cell can be changed per user (see 2.5).
+2.5 Dynamic role-based access control
+•Feature-level permissions. Access is configured per module and per feature, not only per module. Example actions per module: View, Create, Edit, Delete, Approve / Reject, Reassign, Upload, Download Template, Download Failure File, Export Excel, Export PDF, Edit TA Slabs, Create Campaign.
+•Role templates with per-user overrides. Each role (HO / Admin, Zonal Head, State Head, BM, CM, RO, CO) starts from a default permission template. HO / Admin can edit templates and override any permission for an individual user.
+•Applies to HO / Admin users too. HO users are not automatic super users. Their module and feature access is assigned by role and business requirement, for example an HO MIS analyst with only MIS and Reports, or an HO collections admin without User Access. At least one super admin must always exist.
+•Everything stays editable. All options chosen during user creation (name, employee ID, role, geography mapping, module access, feature permissions, status) can be edited at any time.
+•Geography mapping drives data. Zonal Head → one zone (four states). State Head → one or more states. BM, CM, RO, CO → exactly one branch. Data, maps, filters, dashboards, reports and MIS show only the mapped geography.
+•Enforcement in three places. Navigation (hidden modules), data (filtered rows) and actions (disabled or blocked buttons with a clear message).
+•Change control. Permission changes apply from the next sign-in and are recorded in an audit log (who changed what, when).
+2.6 Geography master
+Maintain a Zone → State → Branch master that can be edited and bulk uploaded. Sample mapping for the demo (four states per zone): South Zone (Karnataka, Tamil Nadu, Telangana, Andhra Pradesh), West Zone (Maharashtra, Gujarat, Goa, Madhya Pradesh), East Zone (West Bengal, Odisha, Bihar, Jharkhand), North Zone (Uttar Pradesh, Delhi, Haryana, Punjab).
+3. Sidebar navigation
+1.Dashboard
+2.Branch Management
+3.Account Management (includes portfolio details)
+4.Allocation Management
+5.Route Optimization & Map
+6.FOS Monitoring
+7.Settlement Management
+8.Payment Monitoring (includes receipt management and digital collection automation)
+9.Digital Communication
+10.Lead Management
+11.Demise Management
+12.Bulk Upload Center
+13.Data Upload & Validation Center (new, front-end data upload, see section 27)
+14.Reports & Exports (includes File Repository, Report Scheduler and Report Exports)
+15.MIS & Analytics
+16.Travel Allowance
+17.User Access Management
+4. Dashboard overview
+All KPI cards are animated and scoped by role and branch.
+Portfolio KPIs
+•Total Customers
+•Active Customers
+•Delinquent Customers
+•Outstanding Portfolio
+•Collection Efficiency %
+Collection KPIs
+•Today's Collections
+•Demand Amount
+•Collection Amount
+•Cash Collections
+•Digital Collections
+Field KPIs
+•Active Field Officers
+•Assigned Visits
+•Completed Visits
+•Pending Visits
+•Route Efficiency %
+Travel KPIs
+•Total Distance Travelled
+•Total TA Generated
+•Average Distance per Officer
+5. Branch Management (HO only)
+Branch network and geofence configuration
+•Features: Add Branch, Edit Branch, View Branch, Disable Branch, Geofence Configuration.
+•Fields: Branch ID, Branch Name, State, District, Latitude, Longitude, Address, Radius (default 50 KM).
+Map functions
+•Display branch marker, geofence circle and operational coverage area.
+•Updates reflect instantly across the application.
+6. Branch operations and collection overview
+Display: Branch Portfolio, Collections Today, Active Officers, Collection Trend, Visit Status, Outstanding Amount, Branch Ranking.
+Drill down: Zone → Center → Customer → Account.
+Scope: HO sees all branches. BM / CM see their own branch. RO / CO see their own assigned accounts only.
+7. Account Management
+Account portfolio details
+•Customer ID, Client ID, Customer Name, Account Number
+•Loan Type, Product Type
+•Current DPD, Outstanding Balance, EMI Amount
+•Collection Status, Officer Assigned
+Actions
+•View Account
+•Reassign (HO, BM, CM only)
+•Settlement
+•Collection History
+•Visit History
+•Mark Demise
+Scope: HO complete access, BM / CM their branch, RO / CO their own assigned accounts.
+8. LOB structure
+MFI
+•Collection model: Center → Customer → Multiple Loan Accounts.
+•Customer ID / Client ID is unique.
+•One customer can have multiple loans, all mapped under the same Customer ID.
+•Collections happen center-wise.
+IL
+•Individual collections with a customer-specific collection workflow.
+DCL
+•Direct Collection Loan workflow, customer-specific collection workflow.
+9. Demise Management
+Customer demise workflow
+1.Step 1: Field Officer marks "Demise Status".
+2.Step 2: Upload documents (Death Certificate, Supporting Documents).
+3.Step 3: Insurance claim initiation.
+4.Step 4: Insurance claim tracking.
+Claim statuses: Claim Initiated, Documents Pending, Under Verification, Approved, Rejected, Settled.
+A dedicated Demise Dashboard is required. Scope: HO complete access, BM / CM their branch, RO / CO their own accounts.
+10. Bulk Listing and Bulk Action Management Center (HO, BM, CM)
+Purpose. The Bulk Listing page functions as the centralized repository for all bulk upload and bulk action activities performed across the platform. Users can:
+•Initiate new bulk uploads
+•Download action-specific templates
+•Upload populated files
+•Track processing status
+•Review upload history
+•Download failure records
+•Monitor completion progress
+Page name: Bulk Upload Management Center. It displays all previously executed bulk upload actions in a central grid. BM / CM see only their own branch's uploads. RO / CO have no access.
+Page header action: ➕ New Bulk Upload. Clicking it opens a popup / modal window.
+10.1 Bulk listing grid
+Columns: Bulk Action ID, Action Type, Action Status, Uploaded By, Upload Date, Action Start Date, Action End Date, Total Records, Success Records, Failed Records, Uploaded File, Failure File, Remarks.
+Status values and color coding:
+•Pending → Amber
+•In Progress → Blue
+•Completed → Green
+•Failed → Red
+Grid features: Global Search, Advanced Filters, Sort Columns, Pagination, Refresh, Export Excel, Export PDF, Download Uploaded File, Download Failure File.
+10.2 New Bulk Upload popup
+Popup title: Create New Bulk Upload
+Action Type dropdown (mandatory). Available values:
+•Allocation - Case Owner
+•Assign Task - Field
+•Deallocation - Case Owner
+•Deallocation - Field - Internal
+•Allocation - Field - Internal
+•Unassign Task - Field
+•Adhoc Digital Execution
+•Bulk Log Activity Upload
+•Bulk Request Settlement
+Download Template. Button: 📥 Download Template. The system downloads the template that corresponds to the selected Action Type.
+Upload File. Supported formats: XLSX, CSV. Methods: Drag & Drop, Browse File.
+Popup buttons: ✅ Upload File, 📥 Download Template, ❌ Cancel.
+10.3 Bulk upload workflow
+1.User clicks New Bulk Upload.
+2.Popup opens.
+3.User selects Action Type.
+4.Template downloads.
+5.User populates the template.
+6.User uploads the file.
+7.System validates. Validation includes: Mandatory Field Validation, Structure Validation, Duplicate Validation, Branch Mapping Validation, Customer Mapping Validation, Employee Mapping Validation, Settlement Validation, Business Rule Validation.
+8.System creates a Bulk Action Record. Notification: "Bulk Upload Successfully Initiated".
+9.The record is displayed in the Bulk Listing Grid.
+10.4 Processing tracker
+Lifecycle: Pending → Validation In Progress → Processing → Completed / Failed.
+Progress bar: 0% to 100%, for example "75% Processed".
+10.5 Failure file management
+When validation errors exist, generate a Failure File.
+•Failure file columns: Record Number, Error Code, Error Description, Failure Reason, Suggested Correction.
+•Failure file download button: 📄 Download Failure File.
+10.6 Bulk action detail screen
+Clicking a Bulk Action ID opens the detail screen.
+•Summary: Bulk Action ID, Action Type, Created By, Created Date, Processing Status, Start Time, End Time.
+•Statistics: Total Records, Successful Records, Failed Records, Success %, Failure %.
+•File references: Uploaded File, Failure File.
+•Processing logs (audit log), for example: 09:45 AM → File Uploaded; 09:46 AM → Validation Started; 09:48 AM → Validation Completed; 09:50 AM → Processing Started; 09:52 AM → Processing Completed.
+10.7 Bulk upload MIS widget
+Display: Total Uploads Today, Completed Uploads, Pending Uploads, Failed Uploads, Success Rate %, Top Action Type Used.
+10.8 Real-time synchronization
+Whenever a bulk upload is processed, automatically refresh: Bulk Listing Grid, Dashboards, MIS Analytics, Reports, Allocations, Settlement Queue, Digital Execution Queue, User Notifications. No page refresh required.
+11. Branch filtering
+A global branch dropdown applies across the entire platform.
+When the branch changes, update: Maps, Dashboards, KPIs, MIS, Reports, Customers, Officers, Portfolio. Only the selected branch's data appears.
+Role rule: HO / Admin can use all Zone, State and Branch filters. A Zonal Head sees only the branches of the assigned zone (with State and Branch filters). A State Head sees only the branches of the assigned state(s) (with a Branch filter). For BM, CM, RO and CO the dropdown is locked to their one assigned branch.
+12. Allocation Management (HO, BM, CM)
+Manager assignment workbench
+•Allocate Accounts
+•De-allocate Accounts
+•Drag & Drop Workbench: drag a Customer Card and drop it on a Field Officer Bucket.
+•Notification: "Customer Successfully Reassigned".
+Scope: HO complete access, BM / CM their branch. RO / CO have no access.
+Allocation automation. The system automatically:
+•Analyzes officer capacity
+•Analyzes route direction
+•Analyzes workload
+•Suggests allocations
+13. Route Optimization and Map
+Smart route optimization engine
+•Inputs: Branch Coordinates, Customer Coordinates, Officer Location.
+•Functions: Intelligent Clustering, Territory Balancing, Distance Reduction, Productivity Maximization.
+Output
+•Before optimization: Distance, Travel Time, Visits.
+•After optimization: Distance Saved, Fuel Saved, Extra Visits Possible, Productivity Gain %.
+•The map shows color-coded optimized routes.
+Scope: HO complete access, BM / CM their branch, RO / CO their own routes and customers.
+13.1 Google Map Operations Center
+Display: Branch Marker, Geofence, Zone Mapping.
+8 zones
+•R1 North
+•R2 North-East
+•R3 East
+•R4 South-East
+•R5 South
+•R6 South-West
+•R7 West
+•R8 North-West
+Each zone shows: Customer Count, Assigned Officer, Collection %, Heatmap Layer.
+13.2 Map controls
+Toggle layers: Branch, Customers, Officers, Routes, Traffic, Collections, Heat Map, Visit Status, Route Optimization.
+14. FOS Monitoring
+Scope: HO complete access, BM / CM their branch, RO / CO their own performance.
+Field collection performance dashboard
+•Assigned Customers
+•Completed Visits
+•Pending Visits
+•Collection Efficiency
+•Distance Travelled
+•Productivity %
+Account performance dashboard
+•Portfolio Performance
+•Collection Performance
+•Delinquency Trend
+•DPD Analysis
+User performance dashboard
+•Officer Ranking
+•Collection Ranking
+•Visit Ranking
+•Route Efficiency Ranking
+Field activity tracking. Capture: GPS Check-In, GPS Check-Out, Timestamp, Customer Photo, Visit Remarks.
+Visit status: Visited, Not Visited, Rescheduled.
+Today's accounts: Planned Visits, Completed Visits, Pending Visits, Missed Visits.
+FOS location tracking: Last Location, Route Path, Distance Covered, Collection Status.
+15. Payment Monitoring
+Scope: HO complete access, BM / CM their branch, RO / CO their own collections.
+Display: Collection Received, Collection Pending, Receipt Status, Deposit Status.
+15.1 Receipt management
+Receipt status: Generated, Pending, Deposited, Reconciled. An approval workflow is required.
+15.2 Digital Collection Automation (shown within Payment Monitoring)
+Display: UPI Collections, QR Collections, Bank Transfer Collections, Auto Debit Collections, Digital Execution Summary, Collection Campaign Status, Payment Conversion %, Digital Adoption %.
+16. Settlement Management
+Scope: HO complete access, BM / CM their branch, RO / CO their own accounts. RO / CO can raise requests but cannot approve, reject or complete settlements.
+Lifecycle: Request → Review → Approval / Rejection → Settlement Completion.
+Screens
+•Settlement Requests
+•Settlement Approval
+•Settlement Rejection
+•Completed Settlements
+17. Digital Communication (HO only)
+The module has two parts.
+Communication templates
+•Template channels: SMS, WhatsApp, Email, IVR.
+•Create, edit and manage templates, with placeholders such as {name}, {amt}, {date}, {upi_link}.
+Digital campaigns
+•Campaign features: Campaign, Audience, Schedule, Content, Tracking.
+•KPIs: Sent, Delivered, Opened, Clicked, Paid.
+18. Lead Management
+Scope: HO complete access, BM / CM their branch, RO / CO their own leads.
+Include: Lead Capture, Lead Assignment, Lead Tracking, Lead Conversion, Lead Analytics.
+19. Travel Distance and TA Management (HO only)
+Use only
+•Google Routes API (preferred)
+•Google Directions API
+•Google Distance Matrix API
+Do not use
+•Haversine Formula
+•Aerial Distance
+•Straight Line Distance
+•Radius Based Distance
+•Euclidean Distance
+•Activity-Based Distance Calculation
+Calculate
+•Branch → Customer A
+•Customer A → Customer B
+•Customer B → Customer C
+•Customer C → Branch
+Use actual Google Maps two-wheeler road distance.
+Capture: Officer ID, Activity Type, Start Location, End Location, Travel Time, Route Distance.
+TA configuration (admin-configurable slabs)
+Road distance	TA
+0-10 KM	₹50
+11-25 KM	₹100
+26-50 KM	₹200
+Above 50 KM	₹300
+The system auto-generates TA based on actual road travel distance.
+20. Reports and Exports (HO, BM, CM)
+Includes File Repository, Report Scheduler and Report Exports. BM / CM reports are limited to their branch.
+Generate
+•Collection Reports
+•Portfolio Reports
+•Route Reports
+•TA Reports
+•Settlement Reports
+•Digital Collection Reports
+Export: Excel, PDF.
+21. MIS Dashboard and Analytics (HO, BM, CM)
+Default view: Bengaluru South HQ Branch (for BM / CM, their own assigned branch).
+Analytics
+•Portfolio Trend
+•Collection Trend
+•DPD Trend
+•Recovery Trend
+•Route Efficiency
+•TA Analytics
+•Officer Productivity
+•Settlement Analytics
+•Bulk Upload Analytics
+22. User Access Management (HO only)
+HO / Admin creates and deletes users and grants all kinds of access based on their roles.
+Display: User Name, User ID, Employee ID, Role, Branch.
+User creation roles: HO User, Zonal Head, State Head, BM, CM, RO, CO.
+Rules
+•Create user: name, employee ID, role, status, and geography mapping (one zone for Zonal Head, one or more states for State Head, exactly one branch for BM, CM, RO and CO).
+•Edit user: every option set at creation (role, mapping, module access, feature permissions, status) stays editable.
+•Delete or deactivate user.
+•Module and feature permission checklist, defaulting from the role template and adjustable per user, including for HO / Admin users.
+•Edit role permission templates.
+•Keep at least one super admin.
+•Audit log of every user and permission change.
+•Permission-based access control is enforced across navigation, data and actions.
+23. Real-time data synchronization
+Whenever data changes, automatically refresh: Dashboards, Maps, Reports, MIS, Analytics, Portfolio Views, Collections, Assignments. No screen refresh required.
+24. Demo data requirement
+Generate realistic data:
+•4 Zones with four states each (geography master)
+•1 HQ Branch
+•15 Branches mapped to states and zones
+•8 Zones Per Branch (R1 to R8)
+•25 Field Officers (split across RO and CO)
+•10 Managers (BM and CM)
+•1,000 Customers
+•Multiple Loan Accounts
+•MFI / IL / DCL Portfolios
+•Collections & Settlements
+•GPS Activities
+•Bulk Upload Records Across All Action Types
+•At least one sample user for each role (HO, Zonal Head, State Head, BM, CM, RO, CO), each tied to their geography, so a role switcher can demonstrate every access level
+•Demo data can be replaced by uploaded real data (section 27)
+25. Prototype output
+Generate a fully clickable executive-grade web application prototype including:
+•Enterprise Sidebar Navigation (role-based)
+•Interactive Google Maps Operations Center
+•Branch Management and Geofence Configuration
+•Portfolio and Account Management
+•Allocation Management
+•Smart Route Optimization
+•FOS Monitoring
+•Settlement Management
+•Payment Monitoring and Digital Collections
+•Digital Communication (templates and campaigns)
+•Lead Management
+•Demise Management
+•Bulk Upload Management Center
+•Reports & Exports
+•MIS & Analytics
+•Travel Allowance
+•User Access Management
+The solution must look and behave like a production-ready IIFL Samasta Finance operational platform and provide realistic workflows, drill-down analytics, map intelligence, portfolio visibility, collection monitoring, settlement tracking, bulk operational processing, digital collections, route optimization, and executive decision-making capabilities suitable for senior management demonstration, UAT approval, and future development planning.
+26. Implementation rules for the prototype
+•Role switcher for demo: include a selector for HO, Zonal Head, State Head, BM, CM, RO and CO. Each non-HO role signs in as a sample user mapped to their zone, state(s) or one branch. Branch, State and Zone filters lock to that mapping.
+•Scoping everywhere: apply geography and assigned-officer scoping to dashboards, KPIs, maps, accounts, FOS monitoring, settlements, receipts, leads, demise cases, bulk upload records, reports and MIS.
+•Action rules: RO / CO cannot reassign accounts or approve, reject or complete settlements by default. Branch, State and Zone level managers can do both within their scope. All of this is configurable per feature (see 2.5).
+•Dynamic permissions: module and feature access is read from the user's permission set, not hard-coded to the role. HO-only modules are only defaults.
+•User Access changes: creating, deleting or editing a user and their permissions applies from the next sign-in.
+•Maps: use Google Maps, Routes API, Directions API or Distance Matrix API in production. If the prototype cannot call Google services, show a clearly labelled schematic map and use road distance supplied in uploaded data. Never use straight-line distance for TA.
+•Real-time feel: simulated live updates on the dashboard, bulk upload progress and queues, with no page refresh.
+•Quality bar: responsive layout, light and dark mode, keyboard focus states, and consistent toasts for every action (for example "Customer Successfully Reassigned", "Bulk Upload Successfully Initiated").
+27. Front-end data upload and validation (test mode)
+Why. API access is not available for real-time data verification during development and testing. The prototype must therefore let users upload real data from the front end, validate it and see every screen run on it.
+Module: Data Upload & Validation Center. Default access is HO / Admin, and each action (upload, replace dataset, rollback, reset) is a configurable feature permission.
+27.1 Datasets supported
+•Geography master (Zone → State → Branch)
+•Branch master (ID, name, state, district, latitude, longitude, address, radius)
+•User and field officer master (role, employee ID, geography mapping)
+•Customer and loan account master (MFI center → customer → loans, IL, DCL, DPD, outstanding, EMI, officer, coordinates)
+•Allocation mapping (customer to officer)
+•Collections, receipts and payments
+•Settlement records
+•Visits and GPS activity, including road distance in km (taken from Google Maps, never straight-line)
+•TA slabs
+•Single master file option: one file containing branch, field officer and customer data for fast setup
+27.2 Workflow
+1.Choose the dataset (or the single master file).
+2.Download the template.
+3.Upload XLSX or CSV (drag and drop or browse).
+4.Map columns when headers differ from the template.
+5.System validates: mandatory fields, structure, duplicates, unique Customer ID / Client ID, MFI center and loan rules, zone-state-branch consistency, officer-branch mapping, customer-officer mapping, coordinate ranges, DPD and amount rules.
+6.Preview results: record counts, valid, warnings, errors.
+7.Choose Append / Merge or Replace (for example customer dataset replacement).
+8.Commit to the in-app data store.
+9.All modules recompute from the new data under role scoping: dashboards, maps, route optimization, allocation, TA, MIS and reports.
+27.3 Validation report and data control
+•Error file download with Record Number, Error Code, Error Description, Failure Reason, Suggested Correction.
+•Upload history with dataset name, date, user, record counts and status.
+•Rollback to the previous dataset version, reset to demo data, and clear data.
+•A visible banner shows whether the app is running on demo data or uploaded data, with the dataset name and date.
+27.4 Data handling
+•Uploaded data stays in the front-end session and is not sent to any API.
+•Use approved or masked data for real customer information, as per IIFL Samasta data policy.
